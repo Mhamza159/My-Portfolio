@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, MessageSquare } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalData } from "../data/personal";
 
@@ -18,6 +18,15 @@ export const Navbar = () => {
   const [lastScrollY, setLastScrollY] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,7 +72,7 @@ export const Navbar = () => {
         transition={{ duration: 0.35, ease: "easeInOut" }}
         className="fixed top-6 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none"
       >
-        <nav className="pointer-events-auto flex items-center justify-between gap-6 px-6 py-3 rounded-full bg-[#0d1023]/70 backdrop-blur-xl border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5)] max-w-4xl w-full">
+        <nav className="pointer-events-auto flex items-center justify-between gap-6 px-6 py-3 rounded-full bg-[#0d1023]/75 backdrop-blur-xl border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.55)] max-w-4xl w-full">
           {/* Brand Logo */}
           <button
             onClick={() => scrollToSection("hero")}
@@ -102,7 +111,7 @@ export const Navbar = () => {
             })}
           </ul>
 
-          {/* Right Socials */}
+          {/* Right Socials & Quick Action */}
           <div className="hidden md:flex items-center gap-3">
             <a
               href={personalData.socials.github}
@@ -111,7 +120,7 @@ export const Navbar = () => {
               aria-label="GitHub Profile"
               className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
             >
-              <FaGithub size={18} />
+              <FaGithub size={17} />
             </a>
             <a
               href={personalData.socials.linkedin}
@@ -120,8 +129,17 @@ export const Navbar = () => {
               aria-label="LinkedIn Profile"
               className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
             >
-              <FaLinkedin size={18} />
+              <FaLinkedin size={17} />
             </a>
+
+            {/* Quick Let's Talk Button */}
+            <button
+              onClick={() => scrollToSection("contact")}
+              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#06b6d4] hover:opacity-90 shadow-[0_0_15px_rgba(124,58,237,0.35)] transition"
+            >
+              <MessageSquare size={13} />
+              <span>Let’s Talk</span>
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
