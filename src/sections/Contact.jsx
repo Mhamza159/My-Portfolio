@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { toast, ToastContainer } from "react-toastify";
-import { Mail, Send, Sparkles } from "lucide-react";
+import { Copy, Check, Mail, Send, Sparkles } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalData } from "../data/personal";
 
 export const Contact = () => {
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState({
     user_name: "",
     user_email: "",
@@ -17,6 +18,18 @@ export const Contact = () => {
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleCopyEmail = (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText(personalData.email);
+    setCopied(true);
+    toast.info("Email copied to clipboard! 📋", {
+      position: "top-right",
+      autoClose: 2000,
+      theme: "dark",
+    });
+    setTimeout(() => setCopied(false), 2500);
   };
 
   const handleSubmit = async (e) => {
@@ -82,20 +95,31 @@ export const Contact = () => {
               I am open to full-time engineering positions, freelance software contracts, and high-impact web design ventures.
             </p>
 
-            <a
-              href={`mailto:${personalData.email}`}
-              className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-[#06b6d4]/40 transition group"
-            >
-              <div className="p-3 rounded-xl bg-[#06b6d4]/10 text-[#06b6d4]">
-                <Mail size={20} />
-              </div>
-              <div>
-                <span className="text-xs text-[#8b92a8] block">Email Address</span>
-                <span className="text-sm font-medium text-white group-hover:text-[#06b6d4] transition">
-                  {personalData.email}
-                </span>
-              </div>
-            </a>
+            {/* Email Card with Copy Action */}
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-[#06b6d4]/40 transition group">
+              <a
+                href={`mailto:${personalData.email}`}
+                className="flex items-center gap-3 overflow-hidden"
+              >
+                <div className="p-3 rounded-xl bg-[#06b6d4]/10 text-[#06b6d4] flex-shrink-0">
+                  <Mail size={20} />
+                </div>
+                <div className="truncate">
+                  <span className="text-xs text-[#8b92a8] block">Email Address</span>
+                  <span className="text-sm font-medium text-white group-hover:text-[#06b6d4] transition truncate block">
+                    {personalData.email}
+                  </span>
+                </div>
+              </a>
+
+              <button
+                onClick={handleCopyEmail}
+                aria-label="Copy Email Address"
+                className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8b92a8] hover:text-white transition ml-2 flex-shrink-0"
+              >
+                {copied ? <Check size={16} className="text-[#06b6d4]" /> : <Copy size={16} />}
+              </button>
+            </div>
           </div>
 
           {/* Social Profiles */}
