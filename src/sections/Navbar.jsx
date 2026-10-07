@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight, MessageSquare } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalData } from "../data/personal";
+import { smoothScrollTo } from "../hooks/useLenis";
 
 const NAV_ITEMS = [
   { id: "hero", label: "Home" },
@@ -57,10 +58,7 @@ export const Navbar = () => {
 
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    smoothScrollTo(id);
   };
 
   return (

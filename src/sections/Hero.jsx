@@ -4,6 +4,7 @@ import { ArrowDown, Download, Eye, Sparkles } from "lucide-react";
 import { personalData } from "../data/personal";
 import { SceneContainer } from "../three/SceneContainer";
 import { MagneticButton } from "../components/MagneticButton";
+import { smoothScrollTo } from "../hooks/useLenis";
 
 export const Hero = () => {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -16,8 +17,7 @@ export const Hero = () => {
   }, []);
 
   const scrollTo = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    smoothScrollTo(id);
   };
 
   return (
