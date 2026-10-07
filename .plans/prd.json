@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "feature": "001-foundations-seo-assets",
+  "status": "completed",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Flatten project structure to workspace root",
+      "status": "completed"
+    },
+    {
+      "id": "T002",
+      "title": "Configure .gitignore for binary zip exclusions",
+      "status": "completed"
+    },
+    {
+      "id": "T003",
+      "title": "Configure eslint.config.js for R3F and React 18",
+      "status": "completed"
+    },
+    {
+      "id": "T004",
+      "title": "Establish DESIGN.md with dark-tech tokens",
+      "status": "completed"
+    },
+    {
+      "id": "T005",
+      "title": "Inject SEO title and meta description in index.html",
+      "status": "completed"
+    },
+    {
+      "id": "T006",
+      "title": "Add OpenGraph and Twitter Card tags in index.html",
+      "status": "completed"
+    },
+    {
+      "id": "T007",
+      "title": "Configure mobile viewport and Google Fonts in index.html",
+      "status": "completed"
+    },
+    {
+      "id": "T008",
+      "title": "Verify social sharing tags formatting",
+      "status": "completed"
+    },
+    {
+      "id": "T009",
+      "title": "Query official Vite 6 docs via Context7 MCP",
+      "status": "completed"
+    },
+    {
+      "id": "T010",
+      "title": "Implement three-vendor chunk in vite.config.js",
+      "status": "completed"
+    },
+    {
+      "id": "T011",
+      "title": "Implement motion-vendor chunk in vite.config.js",
+      "status": "completed"
+    },
+    {
+      "id": "T012",
+      "title": "Implement vendor chunk in vite.config.js",
+      "status": "completed"
+    },
+    {
+      "id": "T013",
+      "title": "Verify bundle chunk separation via npm run build",
+      "status": "completed"
+    },
+    {
+      "id": "T014",
+      "title": "Wrap sections in semantic hierarchy in App.jsx",
+      "status": "completed"
+    },
+    {
+      "id": "T015",
+      "title": "Ensure section roots have unique anchor IDs",
+      "status": "completed"
+    },
+    {
+      "id": "T016",
+      "title": "Ensure icon buttons have aria-label tags",
+      "status": "completed"
+    },
+    {
+      "id": "T017",
+      "title": "Add prefers-reduced-motion fallbacks",
+      "status": "completed"
+    },
+    {
+      "id": "T018",
+      "title": "Verify npm run lint with 0 errors",
+      "status": "completed"
+    },
+    {
+      "id": "T019",
+      "title": "Verify npm run build with 0 errors",
+      "status": "completed"
+    },
+    {
+      "id": "T020",
+      "title": "Audit MERN and A to Z Coder data in data files",
+      "status": "completed"
+    }
+  ]
+}
