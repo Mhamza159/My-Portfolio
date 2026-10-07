@@ -4,7 +4,7 @@ import { Cpu } from "lucide-react";
 import { skillCategories, marqueeSkills } from "../data/skills";
 
 export const Skills = () => {
-  const [activeCategory, setActiveCategory] = useState("Frontend");
+  const [activeCategory, setActiveCategory] = useState("MERN & Backend");
 
   return (
     <section id="skills" className="relative py-28 px-6 z-10 overflow-hidden">
@@ -22,7 +22,7 @@ export const Skills = () => {
             Skills & <span className="text-gradient">Tech Stack</span>
           </h2>
           <p className="max-w-xl text-base text-[#8b92a8]">
-            A collection of my technical skills and expertise honed through various projects and real-world experience.
+            Full stack proficiency spanning MERN server architecture, RESTful API design, database schemas, and modern responsive frontends.
           </p>
         </div>
 
@@ -73,16 +73,16 @@ export const Skills = () => {
             ))}
         </div>
 
-        {/* Infinite Horizontal Logo Marquee */}
-        <div className="relative border-y border-white/5 py-8 overflow-hidden mask-gradient">
+        {/* Infinite Horizontal Logo Marquee (Pause on Hover) */}
+        <div className="relative border-y border-white/5 py-8 overflow-hidden group">
           <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#05060f] to-transparent z-10 pointer-events-none" />
           <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#05060f] to-transparent z-10 pointer-events-none" />
 
-          <div className="flex w-max animate-marquee space-x-12">
+          <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] space-x-12 cursor-pointer">
             {[...marqueeSkills, ...marqueeSkills].map((item, idx) => (
               <div
                 key={`${item.name}-${idx}`}
-                className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/5 border border-white/5 backdrop-blur-sm"
+                className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/5 border border-white/5 backdrop-blur-sm hover:border-[#7c3aed]/40 transition"
               >
                 <img src={item.logo} alt={item.name} className="w-6 h-6 object-contain" />
                 <span className="text-sm font-medium text-[#8b92a8] whitespace-nowrap">
