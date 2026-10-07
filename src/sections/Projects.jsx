@@ -109,7 +109,7 @@ export const Projects = () => {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.35, delay: idx * 0.04 }}
                 whileHover={{ y: -6 }}
-                className="glass-panel group rounded-3xl overflow-hidden border border-white/10 hover:border-[#7c3aed]/50 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.35)] transition flex flex-col justify-between"
+                className="glass-panel group rounded-3xl overflow-hidden border border-white/10 hover:border-[#7c3aed]/50 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.35)] transition-all duration-300 will-change-transform flex flex-col justify-between"
               >
                 {/* Project Image Banner */}
                 <div
@@ -119,7 +119,7 @@ export const Projects = () => {
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300 will-change-transform"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0d1023] via-transparent to-transparent opacity-80" />
                 </div>

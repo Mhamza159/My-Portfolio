@@ -21,8 +21,8 @@ export const About = () => {
         <div className="md:col-span-5 flex justify-center">
           <motion.div
             whileHover={{ scale: 1.03 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative group p-2 rounded-3xl bg-gradient-to-tr from-[#7c3aed] via-[#06b6d4] to-[#f97316] shadow-[0_0_50px_rgba(124,58,237,0.35)]"
+            transition={{ type: "spring", stiffness: 350, damping: 22 }}
+            className="relative group p-2 rounded-3xl bg-gradient-to-tr from-[#7c3aed] via-[#06b6d4] to-[#f97316] shadow-[0_0_50px_rgba(124,58,237,0.35)] will-change-transform"
           >
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-[22px] overflow-hidden bg-[#05060f]">
               <img

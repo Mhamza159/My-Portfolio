@@ -44,14 +44,11 @@ export const HeroCenterpiece = () => {
           <meshPhysicalMaterial
             color="#7c3aed"
             emissive="#1a0b36"
-            roughness={0.15}
+            roughness={0.18}
             metalness={0.85}
             clearcoat={1}
             clearcoatRoughness={0.1}
             reflectivity={0.9}
-            transmission={0.3}
-            ior={1.5}
-            thickness={1.2}
           />
         </mesh>
 

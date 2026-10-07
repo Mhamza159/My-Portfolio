@@ -51,10 +51,10 @@ export const Skills = () => {
               <motion.div
                 key={skill.name}
                 whileHover={{ y: -5, scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="glass-panel p-5 rounded-2xl flex items-center gap-4 group cursor-pointer border border-white/10 hover:border-[#7c3aed]/40 hover:shadow-[0_10px_25px_-5px_rgba(124,58,237,0.25)] transition"
+                transition={{ type: "spring", stiffness: 350, damping: 22 }}
+                className="glass-panel p-5 rounded-2xl flex items-center gap-4 group cursor-pointer border border-white/10 hover:border-[#7c3aed]/40 hover:shadow-[0_10px_25px_-5px_rgba(124,58,237,0.25)] transition-all duration-200 will-change-transform"
               >
-                <div className="w-12 h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center group-hover:scale-110 transition duration-300">
+                <div className="w-12 h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center group-hover:scale-110 transition-transform duration-200 will-change-transform">
                   <img
                     src={skill.logo}
                     alt={skill.name}
