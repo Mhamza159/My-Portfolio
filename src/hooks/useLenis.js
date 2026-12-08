@@ -13,28 +13,25 @@ export const useLenis = () => {
     ).matches;
     if (prefersReducedMotion) return;
 
-    // Initialize Lenis for buttery-smooth scrolling
     const lenis = new Lenis({
       autoRaf: false,
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.09,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.4,
+      anchors: true,
       infinite: false,
     });
 
     window.__lenis = lenis;
-
-    // Sync Lenis scroll with GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
-    // Sync animation frame with GSAP ticker
     const updateTicker = (time) => {
       lenis.raf(time * 1000);
     };
+
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
@@ -46,27 +43,49 @@ export const useLenis = () => {
   }, []);
 };
 
-/**
- * Universal smooth scroll helper to any section ID or coordinate
- * Seamlessly drives Lenis when available, falls back to native
- */
 export const smoothScrollTo = (target) => {
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
   if (window.__lenis) {
     if (target === 0 || target === "top" || target === "hero" || target === "#hero") {
-      window.__lenis.scrollTo(0, { duration: 1.2 });
+      window.__lenis.scrollTo(0, { immediate: prefersReducedMotion });
       return;
     }
-    const selector = typeof target === "string" && !target.startsWith("#") ? `#${target}` : target;
-    window.__lenis.scrollTo(selector, { offset: -80, duration: 1.2 });
-  } else {
-    if (target === 0 || target === "top") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    const selector = typeof target === "string" && !target.startsWith("#") ? `#${target}` : target;
-    const el = document.querySelector(selector);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    const selector =
+      typeof target === "string" && !target.startsWith("#") ? `#${target}` : target;
+    window.__lenis.scrollTo(selector, {
+      offset: -80,
+      immediate: prefersReducedMotion,
+    });
+    return;
   }
+
+  if (target === 0 || target === "top" || target === "hero" || target === "#hero") {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+    return;
+  }
+
+  const selector =
+    typeof target === "string" && !target.startsWith("#") ? `#${target}` : target;
+  const el = document.querySelector(selector);
+  if (el) {
+    const top = el.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }
+};
+
+export const setScrollLocked = (locked) => {
+  if (window.__lenis) {
+    if (locked) window.__lenis.stop();
+    else window.__lenis.start();
+  }
+  document.documentElement.style.overflow = locked ? "hidden" : "";
 };

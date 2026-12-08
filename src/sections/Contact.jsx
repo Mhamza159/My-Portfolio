@@ -1,41 +1,74 @@
 import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { toast, ToastContainer } from "react-toastify";
-import { Copy, Check, Mail, Send, Sparkles } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalData } from "../data/personal";
+import { SectionHeader } from "../components/SectionHeader";
+import { LocalTime } from "../components/LocalTime";
+import { Button } from "../components/Button";
+
+const INITIAL_FORM = {
+  user_name: "",
+  user_email: "",
+  subject: "",
+  message: "",
+};
+
+const validateForm = (values) => {
+  const errors = {};
+  if (!values.user_name.trim()) errors.user_name = "Please enter your name.";
+  if (!values.user_email.trim()) {
+    errors.user_email = "Please enter your email address.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.user_email.trim())) {
+    errors.user_email = "Please enter a valid email address.";
+  }
+  if (!values.subject.trim()) errors.subject = "Please add a short subject.";
+  if (values.message.trim().length < 10) {
+    errors.message = "Please write at least 10 characters.";
+  }
+  return errors;
+};
 
 export const Contact = () => {
   const formRef = useRef(null);
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [formData, setFormData] = useState({
-    user_name: "",
-    user_email: "",
-    subject: "",
-    message: "",
-  });
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
-  const handleCopyEmail = (e) => {
-    e.preventDefault();
-    navigator.clipboard.writeText(personalData.email);
-    setCopied(true);
-    toast.info("Email copied to clipboard! 📋", {
-      position: "top-right",
-      autoClose: 2000,
-      theme: "dark",
-    });
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalData.email);
+      toast("Email copied", {
+        position: "bottom-right",
+        autoClose: 2200,
+        hideProgressBar: true,
+        closeButton: false,
+      });
+    } catch {
+      toast("Copy failed — use mailto link", {
+        position: "bottom-right",
+        autoClose: 2500,
+        hideProgressBar: true,
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    const validationErrors = validateForm(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
 
+    setLoading(true);
     try {
       await emailjs.sendForm(
         personalData.emailjs.serviceId,
@@ -43,189 +76,238 @@ export const Contact = () => {
         formRef.current,
         personalData.emailjs.publicKey
       );
-
-      toast.success("Message dispatched successfully! 🚀", {
-        position: "top-right",
-        theme: "dark",
+      toast("Message sent", {
+        position: "bottom-right",
+        autoClose: 2800,
+        hideProgressBar: true,
+        closeButton: false,
       });
-
-      setFormData({
-        user_name: "",
-        user_email: "",
-        subject: "",
-        message: "",
-      });
-    } catch (err) {
-      console.error("EmailJS Error:", err);
-      toast.error("Failed to send message. Please reach out directly via email.", {
-        position: "top-right",
-        theme: "dark",
+      setFormData(INITIAL_FORM);
+      setErrors({});
+    } catch {
+      toast("Unable to send — email directly", {
+        position: "bottom-right",
+        autoClose: 3500,
+        hideProgressBar: true,
       });
     } finally {
       setLoading(false);
     }
   };
 
+  const quickLinks = [
+    {
+      label: "GitHub",
+      href: personalData.socials.github,
+      arrow: "↗",
+      external: true,
+    },
+    {
+      label: "LinkedIn",
+      href: personalData.socials.linkedin,
+      arrow: "↗",
+      external: true,
+    },
+    {
+      label: "Download CV",
+      href: personalData.resumeUrl,
+      arrow: "↓",
+      download: personalData.resumeFilename,
+    },
+  ];
+
   return (
-    <section id="contact" className="relative py-28 px-6 z-10 max-w-6xl mx-auto">
-      <ToastContainer />
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="py-28 md:py-36 theme-surface"
+    >
+      <ToastContainer className="editorial-toast-container" />
 
-      {/* Big Gradient Headline */}
-      <div className="flex flex-col items-center mb-16 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7c3aed]/10 border border-[#7c3aed]/20 text-[#06b6d4] text-xs font-mono uppercase tracking-wider mb-3">
-          <Sparkles size={14} />
-          <span>Get in Touch</span>
-        </div>
-        <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white mb-4">
-          Let’s Work <span className="text-gradient">Together</span>
-        </h2>
-        <p className="max-w-xl text-base text-[#8b92a8]">
-          Have an exciting project, full-stack MERN role, or collaboration in mind? Drop a message and let’s build something extraordinary.
-        </p>
-      </div>
+      <div className="editorial-container">
+        <SectionHeader
+          number="05"
+          label="Contact"
+          title="Have a project in mind? Let's talk."
+          emphasis="talk."
+          headingId="contact-heading"
+        />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Left Side: Contact Info & Socials */}
-        <div className="lg:col-span-5 flex flex-col gap-8">
-          <div className="glass-panel p-8 rounded-3xl border border-white/10">
-            <h3 className="font-display text-xl font-bold text-white mb-4">
-              Direct Contact
-            </h3>
-            <p className="text-sm text-[#8b92a8] mb-6 leading-relaxed">
-              I am open to full-time engineering positions, freelance software contracts, and high-impact web design ventures.
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left column: Direct email, links, availability */}
+          <div className="lg:col-span-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted mb-2">
+              Direct email (click to copy)
             </p>
-
-            {/* Email Card with Copy Action */}
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-[#06b6d4]/40 transition group">
-              <a
-                href={`mailto:${personalData.email}`}
-                className="flex items-center gap-3 overflow-hidden"
-              >
-                <div className="p-3 rounded-xl bg-[#06b6d4]/10 text-[#06b6d4] flex-shrink-0">
-                  <Mail size={20} />
-                </div>
-                <div className="truncate">
-                  <span className="text-xs text-[#8b92a8] block">Email Address</span>
-                  <span className="text-sm font-medium text-white group-hover:text-[#06b6d4] transition truncate block">
-                    {personalData.email}
-                  </span>
-                </div>
-              </a>
-
-              <button
-                onClick={handleCopyEmail}
-                aria-label="Copy Email Address"
-                className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8b92a8] hover:text-white transition ml-2 flex-shrink-0"
-              >
-                {copied ? <Check size={16} className="text-[#06b6d4]" /> : <Copy size={16} />}
-              </button>
-            </div>
-          </div>
-
-          {/* Social Profiles */}
-          <div className="flex gap-4">
-            <a
-              href={personalData.socials.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 glass-panel p-4 rounded-2xl flex items-center justify-center gap-2 border border-white/10 hover:border-white/30 text-[#8b92a8] hover:text-white transition"
-            >
-              <FaGithub size={20} />
-              <span className="text-sm font-medium">GitHub</span>
-            </a>
-            <a
-              href={personalData.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 glass-panel p-4 rounded-2xl flex items-center justify-center gap-2 border border-white/10 hover:border-[#7c3aed]/40 text-[#8b92a8] hover:text-white transition"
-            >
-              <FaLinkedin size={20} />
-              <span className="text-sm font-medium">LinkedIn</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Right Side: Interactive Form */}
-        <div className="lg:col-span-7">
-          <form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            className="glass-panel p-8 sm:p-10 rounded-3xl border border-white/10 flex flex-col gap-6"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {/* Name */}
-              <div className="relative">
-                <input
-                  type="text"
-                  name="user_name"
-                  id="user_name"
-                  required
-                  value={formData.user_name}
-                  onChange={handleChange}
-                  placeholder="Your Name"
-                  className="w-full px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-[#525870] focus:outline-none focus:border-[#7c3aed] transition"
-                />
-              </div>
-
-              {/* Email */}
-              <div className="relative">
-                <input
-                  type="email"
-                  name="user_email"
-                  id="user_email"
-                  required
-                  value={formData.user_email}
-                  onChange={handleChange}
-                  placeholder="Your Email"
-                  className="w-full px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-[#525870] focus:outline-none focus:border-[#7c3aed] transition"
-                />
-              </div>
-            </div>
-
-            {/* Subject */}
-            <div className="relative">
-              <input
-                type="text"
-                name="subject"
-                id="subject"
-                required
-                value={formData.subject}
-                onChange={handleChange}
-                placeholder="Project Subject"
-                className="w-full px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-[#525870] focus:outline-none focus:border-[#7c3aed] transition"
-              />
-            </div>
-
-            {/* Message */}
-            <div className="relative">
-              <textarea
-                name="message"
-                id="message"
-                rows={5}
-                required
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Tell me about your project or inquiry..."
-                className="w-full px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-[#525870] focus:outline-none focus:border-[#7c3aed] transition resize-none"
-              />
-            </div>
-
-            {/* Submit Button */}
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#06b6d4] hover:opacity-90 disabled:opacity-50 transition shadow-[0_0_30px_rgba(124,58,237,0.35)] flex items-center justify-center gap-2"
+              type="button"
+              onClick={handleCopyEmail}
+              className="font-serif text-[1.65rem] sm:text-[2rem] leading-tight text-ink hover:text-accent editorial-link-always text-left break-all cursor-pointer mb-8 transition-colors duration-200"
             >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Send size={18} />
-                  <span>Send Message</span>
-                </>
-              )}
+              {personalData.email}
             </button>
-          </form>
+
+            {/* Full-width link rows */}
+            <div className="border-t border-line mb-8">
+              {quickLinks.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  download={item.download}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                  className="group py-4 border-b border-line flex items-center justify-between font-sans text-[15px] text-ink hover:text-accent transition-colors duration-150 min-h-[44px]"
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`font-mono text-sm text-ink-muted group-hover:text-accent transition-transform duration-200 ${
+                      item.arrow === "↓"
+                        ? "group-hover:translate-y-[3px]"
+                        : "group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
+                    }`}
+                  >
+                    {item.arrow}
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            {/* Availability & local time */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] text-ink-muted">
+              <span className="inline-flex items-center gap-2 text-ink">
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-ok" />
+                <span>{personalData.availability.status}</span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <LocalTime />
+            </div>
+          </div>
+
+          {/* Right column: Underline-only editorial form */}
+          <div className="lg:col-span-7">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div>
+                  <label
+                    htmlFor="user_name"
+                    className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted mb-2"
+                  >
+                    01 Your name
+                  </label>
+                  <input
+                    id="user_name"
+                    name="user_name"
+                    type="text"
+                    value={formData.user_name}
+                    onChange={handleChange}
+                    placeholder="Jane Doe"
+                    aria-invalid={Boolean(errors.user_name)}
+                    className="w-full bg-transparent border-b border-line focus:border-ink py-2.5 font-sans text-base text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors"
+                  />
+                  {errors.user_name && (
+                    <p role="alert" className="mt-1.5 font-mono text-[12px] text-accent">
+                      {errors.user_name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="user_email"
+                    className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted mb-2"
+                  >
+                    02 Email
+                  </label>
+                  <input
+                    id="user_email"
+                    name="user_email"
+                    type="email"
+                    value={formData.user_email}
+                    onChange={handleChange}
+                    placeholder="jane@studio.com"
+                    aria-invalid={Boolean(errors.user_email)}
+                    className="w-full bg-transparent border-b border-line focus:border-ink py-2.5 font-sans text-base text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors"
+                  />
+                  {errors.user_email && (
+                    <p role="alert" className="mt-1.5 font-mono text-[12px] text-accent">
+                      {errors.user_email}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="subject"
+                  className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted mb-2"
+                >
+                  03 Subject
+                </label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Full-stack web application"
+                  aria-invalid={Boolean(errors.subject)}
+                  className="w-full bg-transparent border-b border-line focus:border-ink py-2.5 font-sans text-base text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors"
+                />
+                {errors.subject && (
+                  <p role="alert" className="mt-1.5 font-mono text-[12px] text-accent">
+                    {errors.subject}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="message"
+                  className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted mb-2"
+                >
+                  04 Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Share scope, timeline, or role details..."
+                  aria-invalid={Boolean(errors.message)}
+                  className="w-full bg-transparent border-b border-line focus:border-ink py-2.5 font-sans text-base text-ink placeholder:text-ink-muted/60 focus:outline-none transition-colors resize-none"
+                />
+                {errors.message && (
+                  <p role="alert" className="mt-1.5 font-mono text-[12px] text-accent">
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  arrow={loading ? null : "right"}
+                  disabled={loading}
+                  className="disabled:opacity-60"
+                >
+                  {loading ? (
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 rounded-full border-2 border-paper border-t-transparent animate-spin"
+                      />
+                      <span>Sending…</span>
+                    </span>
+                  ) : (
+                    "Send message"
+                  )}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </section>

@@ -1,11 +1,9 @@
 import htmlLogo from "../assets/tech_logo/html.png";
-import cssLogo from "../assets/tech_logo/css.png";
 import javascriptLogo from "../assets/tech_logo/javascript.png";
 import reactjsLogo from "../assets/tech_logo/reactjs.png";
 import reduxLogo from "../assets/tech_logo/redux.png";
 import tailwindcssLogo from "../assets/tech_logo/tailwindcss.png";
 import materialuiLogo from "../assets/tech_logo/materialui.png";
-import bootstrapLogo from "../assets/tech_logo/bootstrap.png";
 import cLogo from "../assets/tech_logo/c.png";
 import cppLogo from "../assets/tech_logo/cpp.png";
 import gitLogo from "../assets/tech_logo/git.png";
@@ -19,73 +17,82 @@ import mongodbLogo from "../assets/tech_logo/mongodb.png";
 import postmanLogo from "../assets/tech_logo/postman.png";
 import nextjsLogo from "../assets/tech_logo/nextjs.png";
 import typescriptLogo from "../assets/tech_logo/typescript.png";
+import mysqlLogo from "../assets/tech_logo/mysql.png";
+import postgreLogo from "../assets/tech_logo/postgre.png";
+import pythonLogo from "../assets/tech_logo/python.png";
 
 export const skillCategories = [
   {
     title: "MERN & Backend",
-    description: "Server architecture, RESTful API design, database modeling, and full stack orchestration",
     skills: [
-      { name: "Node.js", logo: nodejsLogo, level: "Advanced" },
-      { name: "Express.js", logo: expressLogo, level: "Advanced" },
-      { name: "MongoDB", logo: mongodbLogo, level: "Advanced" },
-      { name: "React JS", logo: reactjsLogo, level: "Advanced" },
-      { name: "REST APIs", logo: postmanLogo, level: "Advanced" },
-      { name: "Next.js", logo: nextjsLogo, level: "Intermediate" },
+      { name: "Node.js", logo: nodejsLogo, level: "Advanced", dots: 5 },
+      { name: "Express.js", logo: expressLogo, level: "Advanced", dots: 5 },
+      { name: "MongoDB", logo: mongodbLogo, level: "Advanced", dots: 5 },
+      { name: "React JS", logo: reactjsLogo, level: "Advanced", dots: 5 },
+      { name: "REST APIs", logo: postmanLogo, level: "Advanced", dots: 5 },
+      { name: "Next.js", logo: nextjsLogo, level: "Intermediate", dots: 3 },
+      { name: "MySQL", logo: mysqlLogo, level: "Intermediate", dots: 3 },
+      { name: "PostgreSQL", logo: postgreLogo, level: "Intermediate", dots: 3 },
     ],
   },
   {
     title: "Frontend",
-    description: "Core technologies and libraries for crafting responsive, interactive user interfaces",
     skills: [
-      { name: "React JS", logo: reactjsLogo, level: "Advanced" },
-      { name: "JavaScript", logo: javascriptLogo, level: "Advanced" },
-      { name: "TypeScript", logo: typescriptLogo, level: "Intermediate" },
-      { name: "Redux", logo: reduxLogo, level: "Intermediate" },
-      { name: "Tailwind CSS", logo: tailwindcssLogo, level: "Advanced" },
-      { name: "HTML5", logo: htmlLogo, level: "Advanced" },
-      { name: "CSS3", logo: cssLogo, level: "Advanced" },
-      { name: "Material UI", logo: materialuiLogo, level: "Intermediate" },
-      { name: "Bootstrap", logo: bootstrapLogo, level: "Intermediate" },
+      { name: "React JS", logo: reactjsLogo, level: "Advanced", dots: 5 },
+      { name: "JavaScript", logo: javascriptLogo, level: "Advanced", dots: 5 },
+      { name: "TypeScript", logo: typescriptLogo, level: "Intermediate", dots: 4 },
+      { name: "Redux", logo: reduxLogo, level: "Intermediate", dots: 4 },
+      { name: "Tailwind CSS", logo: tailwindcssLogo, level: "Advanced", dots: 5 },
+      { name: "HTML5 & CSS3", logo: htmlLogo, level: "Advanced", dots: 5 },
+      { name: "Material UI", logo: materialuiLogo, level: "Intermediate", dots: 3 },
     ],
   },
   {
     title: "Languages",
-    description: "Programming paradigms and core computational foundations",
     skills: [
-      { name: "JavaScript", logo: javascriptLogo, level: "Advanced" },
-      { name: "TypeScript", logo: typescriptLogo, level: "Intermediate" },
-      { name: "C++", logo: cppLogo, level: "Intermediate" },
-      { name: "C", logo: cLogo, level: "Intermediate" },
+      { name: "JavaScript", logo: javascriptLogo, level: "Advanced", dots: 5 },
+      { name: "TypeScript", logo: typescriptLogo, level: "Intermediate", dots: 4 },
+      { name: "Python", logo: pythonLogo, level: "Intermediate", dots: 3 },
+      { name: "C++", logo: cppLogo, level: "Intermediate", dots: 3 },
+      { name: "C", logo: cLogo, level: "Intermediate", dots: 3 },
     ],
   },
   {
     title: "Tools & DevOps",
-    description: "Developer tooling, API testing, version control, and cloud deployments",
     skills: [
-      { name: "Git", logo: gitLogo, level: "Advanced" },
-      { name: "GitHub", logo: githubLogo, level: "Advanced" },
-      { name: "Postman", logo: postmanLogo, level: "Advanced" },
-      { name: "VS Code", logo: vscodeLogo, level: "Advanced" },
-      { name: "Vercel", logo: vercelLogo, level: "Intermediate" },
-      { name: "Netlify", logo: netlifyLogo, level: "Intermediate" },
+      { name: "Git", logo: gitLogo, level: "Advanced", dots: 5 },
+      { name: "GitHub", logo: githubLogo, level: "Advanced", dots: 5 },
+      { name: "Postman", logo: postmanLogo, level: "Advanced", dots: 5 },
+      { name: "VS Code", logo: vscodeLogo, level: "Advanced", dots: 5 },
+      { name: "Vercel", logo: vercelLogo, level: "Intermediate", dots: 4 },
+      { name: "Netlify", logo: netlifyLogo, level: "Intermediate", dots: 4 },
     ],
   },
 ];
 
-// Flat list for infinite logo marquee
 export const marqueeSkills = [
-  { name: "MongoDB", logo: mongodbLogo },
-  { name: "Express.js", logo: expressLogo },
-  { name: "React JS", logo: reactjsLogo },
-  { name: "Node.js", logo: nodejsLogo },
-  { name: "Next.js", logo: nextjsLogo },
-  { name: "TypeScript", logo: typescriptLogo },
-  { name: "JavaScript", logo: javascriptLogo },
-  { name: "Tailwind CSS", logo: tailwindcssLogo },
-  { name: "Redux", logo: reduxLogo },
-  { name: "Postman", logo: postmanLogo },
-  { name: "GitHub", logo: githubLogo },
-  { name: "Git", logo: gitLogo },
-  { name: "HTML5", logo: htmlLogo },
-  { name: "CSS3", logo: cssLogo },
+  "MongoDB",
+  "Express.js",
+  "React",
+  "Node.js",
+  "Next.js",
+  "TypeScript",
+  "JavaScript",
+  "Tailwind CSS",
+  "Redux",
+  "REST APIs",
+  "PostgreSQL",
+  "Git",
+  "Vercel",
+];
+
+export const heroMarqueeStack = [
+  "MONGODB",
+  "EXPRESS",
+  "REACT",
+  "NODE.JS",
+  "TYPESCRIPT",
+  "TAILWIND CSS",
+  "REDUX",
+  "REST APIS",
 ];

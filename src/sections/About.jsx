@@ -1,83 +1,114 @@
-import { motion } from "framer-motion";
-import { Download, Sparkles, User } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { personalData } from "../data/personal";
+import { SectionHeader } from "../components/SectionHeader";
+import { Button } from "../components/Button";
+import { RevealText } from "../components/RevealText";
 
 export const About = () => {
-  return (
-    <section id="about" className="relative py-28 px-6 max-w-6xl mx-auto z-10">
-      {/* Section Header */}
-      <div className="flex flex-col items-center mb-16 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7c3aed]/10 border border-[#7c3aed]/20 text-[#06b6d4] text-xs font-mono uppercase tracking-wider mb-3">
-          <User size={14} />
-          <span>Biography</span>
-        </div>
-        <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
-          About <span className="text-gradient">Me</span>
-        </h2>
-      </div>
+  const prefersReduced = useReducedMotion();
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
-        {/* Left: Photo with Tilt / Hover Gradient Frame */}
-        <div className="md:col-span-5 flex justify-center">
-          <motion.div
-            whileHover={{ scale: 1.03 }}
-            transition={{ type: "spring", stiffness: 350, damping: 22 }}
-            className="relative group p-2 rounded-3xl bg-gradient-to-tr from-[#7c3aed] via-[#06b6d4] to-[#f97316] shadow-[0_0_50px_rgba(124,58,237,0.35)] will-change-transform"
-          >
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-[22px] overflow-hidden bg-[#05060f]">
+  return (
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="py-28 md:py-36 border-b border-line theme-surface"
+    >
+      <div className="editorial-container">
+        <SectionHeader
+          number="01"
+          label="About"
+          title="Engineer by training, builder by habit."
+          emphasis="habit."
+          headingId="about-heading"
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left: Portrait */}
+          <figure className="lg:col-span-5">
+            <motion.div
+              initial={
+                prefersReduced
+                  ? false
+                  : { clipPath: "inset(100% 0 0 0)" }
+              }
+              whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+              viewport={{ once: true, margin: "-10%" }}
+              transition={{ duration: prefersReduced ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="aspect-[4/5] w-full overflow-hidden rounded-[4px] border border-line bg-paper-sunk group"
+            >
               <img
                 src={personalData.profileImage}
-                alt={personalData.name}
-                className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 transform group-hover:scale-105"
+                alt={`${personalData.name} portrait`}
+                loading="lazy"
+                decoding="async"
+                width={800}
+                height={1000}
+                className="w-full h-full object-cover object-top [filter:sepia(0.15)_contrast(1.02)] group-hover:[filter:none] transition-[filter] duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#05060f]/80 via-transparent to-transparent opacity-60 group-hover:opacity-20 transition" />
+            </motion.div>
+            <figcaption className="mt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {personalData.profileCaption}
+            </figcaption>
+          </figure>
+
+          {/* Right: Bio + Facts + Principles */}
+          <div className="lg:col-span-7">
+            <div className="space-y-5 max-w-[62ch] mb-10">
+              {personalData.bioParagraphs.map((para, idx) => (
+                <RevealText key={idx} delay={idx * 0.06}>
+                  <p className="font-sans text-base leading-[1.7] text-ink-soft">
+                    {para}
+                  </p>
+                </RevealText>
+              ))}
             </div>
 
-            {/* Floating Badge */}
-            <div className="absolute -bottom-4 -right-4 px-4 py-2 rounded-xl bg-[#0d1023]/90 backdrop-blur-md border border-white/10 shadow-lg flex items-center gap-2">
-              <Sparkles size={16} className="text-[#06b6d4]" />
-              <span className="text-xs font-semibold text-white">Frontend Specialist</span>
+            {/* Facts ledger */}
+            <dl className="border-t border-line mb-10">
+              {personalData.facts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="py-3.5 border-b border-line flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4"
+                >
+                  <dt className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-ink-muted">
+                    {fact.label}
+                  </dt>
+                  <dd className="font-sans text-[15px] text-ink sm:text-right">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Two numbered principle blocks */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 border-y border-line divide-y sm:divide-y-0 sm:divide-x divide-line mb-10">
+              {personalData.principles.map((item, idx) => (
+                <div
+                  key={item.number}
+                  className={`py-6 ${idx === 0 ? "sm:pr-6" : "sm:pl-6"}`}
+                >
+                  <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-accent mb-2">
+                    {item.number}
+                  </p>
+                  <h3 className="font-serif text-2xl font-normal text-ink mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="font-sans text-sm leading-[1.65] text-ink-soft">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
             </div>
-          </motion.div>
-        </div>
 
-        {/* Right: Bio & Key Highlights */}
-        <div className="md:col-span-7 flex flex-col gap-6">
-          <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">
-            Engineering seamless digital experiences with modern web technologies.
-          </h3>
-
-          <p className="text-base sm:text-lg text-[#8b92a8] leading-relaxed">
-            {personalData.bio}
-          </p>
-
-          {/* Core Focus Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="glass-panel p-5 rounded-2xl border border-white/10 hover:border-[#7c3aed]/40 transition">
-              <h4 className="font-display text-base font-semibold text-white mb-1">Architecture</h4>
-              <p className="text-xs text-[#8b92a8] leading-relaxed">
-                Scalable React single-page architectures with modular state management and performance tuning.
-              </p>
-            </div>
-
-            <div className="glass-panel p-5 rounded-2xl border border-white/10 hover:border-[#06b6d4]/40 transition">
-              <h4 className="font-display text-base font-semibold text-white mb-1">UI & Interaction</h4>
-              <p className="text-xs text-[#8b92a8] leading-relaxed">
-                Tailwind styling, smooth scroll choreography, and responsive components built with micro-interactions.
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-4">
-            <a
+            <Button
+              as="a"
               href={personalData.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-white/5 border border-white/10 hover:bg-white/10 hover:border-[#7c3aed]/40 transition"
+              download={personalData.resumeFilename}
+              variant="secondary"
+              arrow="down"
             >
-              <Download size={16} />
-              <span>Download Full CV</span>
-            </a>
+              Download full CV
+            </Button>
           </div>
         </div>
       </div>

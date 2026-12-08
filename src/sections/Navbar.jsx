@@ -1,199 +1,209 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight, MessageSquare } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { personalData } from "../data/personal";
-import { smoothScrollTo } from "../hooks/useLenis";
+import { smoothScrollTo, setScrollLocked } from "../hooks/useLenis";
+import { useActiveSection } from "../hooks/useActiveSection";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { Button } from "../components/Button";
 
 const NAV_ITEMS = [
-  { id: "hero", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "journey", label: "Journey" },
-  { id: "contact", label: "Contact" },
+  { id: "projects", label: "Work", num: "01" },
+  { id: "about", label: "About", num: "02" },
+  { id: "skills", label: "Skills", num: "03" },
+  { id: "journey", label: "Journey", num: "04" },
+  { id: "contact", label: "Contact", num: "05" },
 ];
 
-export const Navbar = () => {
+const SECTION_IDS = ["hero", ...NAV_ITEMS.map((item) => item.id)];
+
+export const Navbar = ({ theme, onToggleTheme }) => {
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [activeSection, setActiveSection] = useState("hero");
+  const [hasScrolled, setHasScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Close mobile drawer on Escape key
+  const lastScrollYRef = useRef(0);
+  const mobileMenuOpenRef = useRef(false);
+  const prefersReduced = useReducedMotion();
+
+  const activeSection = useActiveSection(SECTION_IDS);
+
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    mobileMenuOpenRef.current = mobileMenuOpen;
+    setScrollLocked(mobileMenuOpen);
+    return () => setScrollLocked(false);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
       if (e.key === "Escape") setMobileMenuOpen(false);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+    let rafId = null;
 
-      if (currentScrollY > 100 && currentScrollY > lastScrollY && !mobileMenuOpen) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
-      }
-      setLastScrollY(currentScrollY);
+    const updateNav = () => {
+      rafId = null;
+      const y = window.scrollY;
+      const past24 = y > 24;
+      setHasScrolled((prev) => (prev === past24 ? prev : past24));
 
-      const sections = NAV_ITEMS.map((item) => document.getElementById(item.id));
-      const scrollPos = window.scrollY + 200;
+      const shouldHide =
+        y > 120 && y > lastScrollYRef.current && !mobileMenuOpenRef.current;
+      setIsVisible((prev) => (prev === !shouldHide ? prev : !shouldHide));
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPos) {
-          setActiveSection(NAV_ITEMS[i].id);
-          break;
-        }
-      }
+      lastScrollYRef.current = y;
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY, mobileMenuOpen]);
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(updateNav);
+    };
 
-  const scrollToSection = (id) => {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const handleNavClick = (id) => {
     setMobileMenuOpen(false);
     smoothScrollTo(id);
   };
 
   return (
     <>
-      {/* Floating Glass Pill Navbar */}
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: isVisible ? 0 : -100, opacity: isVisible ? 1 : 0 }}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="fixed top-6 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none"
+      <header
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--paper) 92%, transparent)",
+          transform: isVisible ? "translateY(0)" : "translateY(-100%)",
+        }}
+        className={`fixed top-0 left-0 right-0 z-40 h-16 transition-transform duration-300 ease-out theme-surface ${
+          hasScrolled ? "border-b border-line" : "border-b border-transparent"
+        }`}
       >
-        <nav className="pointer-events-auto flex items-center justify-between gap-6 px-6 py-3 rounded-full bg-[#0d1023]/75 backdrop-blur-xl border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.55)] max-w-4xl w-full">
-          {/* Brand Logo */}
+        <div className="editorial-container h-full flex items-center justify-between gap-4">
+          {/* Wordmark */}
           <button
-            onClick={() => scrollToSection("hero")}
-            className="flex items-center gap-1 font-display font-bold text-lg tracking-tight hover:opacity-80 transition"
+            type="button"
+            onClick={() => handleNavClick("hero")}
+            className="font-serif text-[22px] leading-none text-ink tracking-[-0.01em] min-h-[44px] flex items-center cursor-pointer"
           >
-            <span className="text-[#7c3aed]">&lt;</span>
-            <span className="text-white">Hamza</span>
-            <span className="text-[#06b6d4]">/</span>
-            <span className="text-white">Hakim</span>
-            <span className="text-[#7c3aed]">&gt;</span>
+            {personalData.name}
           </button>
 
-          {/* Desktop Nav Items */}
-          <ul className="hidden md:flex items-center gap-1">
+          {/* Center desktop links */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <li key={item.id}>
-                  <button
-                    onClick={() => scrollToSection(item.id)}
-                    className={`relative px-4 py-1.5 text-sm font-medium rounded-full transition duration-200 ${
-                      isActive ? "text-white" : "text-[#8b92a8] hover:text-white"
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeNavIndicator"
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#7c3aed]/25 to-[#06b6d4]/25 border border-[#7c3aed]/40"
-                        transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{item.label}</span>
-                  </button>
-                </li>
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`relative py-2 min-h-[44px] font-sans text-[14px] transition-colors duration-200 cursor-pointer ${
+                    isActive ? "text-ink" : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="navUnderline"
+                      transition={{ duration: prefersReduced ? 0.01 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-0 right-0 bottom-2 h-px bg-ink"
+                    />
+                  )}
+                </button>
               );
             })}
-          </ul>
+          </nav>
 
-          {/* Right Socials & Quick Action */}
+          {/* Right actions */}
           <div className="hidden md:flex items-center gap-3">
-            <a
-              href={personalData.socials.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <Button
+              variant="secondary"
+              arrow="right"
+              onClick={() => handleNavClick("contact")}
+              className="px-4 py-1.5 text-[13px]"
             >
-              <FaGithub size={17} />
-            </a>
-            <a
-              href={personalData.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
-            >
-              <FaLinkedin size={17} />
-            </a>
-
-            {/* Quick Let's Talk Button */}
-            <button
-              onClick={() => scrollToSection("contact")}
-              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#7c3aed] to-[#06b6d4] hover:opacity-90 shadow-[0_0_15px_rgba(124,58,237,0.35)] transition"
-            >
-              <MessageSquare size={13} />
-              <span>Let’s Talk</span>
-            </button>
+              Let&apos;s talk
+            </Button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle Menu"
-            className="md:hidden p-2 text-white hover:text-[#06b6d4] transition"
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </nav>
-      </motion.header>
+          {/* Mobile controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink min-h-[44px] px-2 cursor-pointer"
+            >
+              {mobileMenuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
+        </div>
+      </header>
 
-      {/* Full-Screen Animated Mobile Menu Overlay */}
+      {/* Full-screen mobile drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(20px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-30 bg-[#05060f]/95 flex flex-col justify-center px-8 md:hidden"
+            id="mobile-navigation-drawer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0.01 : 0.25 }}
+            className="fixed inset-0 z-30 bg-paper text-ink pt-24 pb-10 px-6 flex flex-col justify-between md:hidden overflow-y-auto theme-surface"
           >
-            <div className="flex flex-col gap-6">
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-line border-y border-line">
               {NAV_ITEMS.map((item, idx) => (
                 <motion.button
                   key={item.id}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.08, duration: 0.3 }}
-                  onClick={() => scrollToSection(item.id)}
-                  className="flex items-center justify-between text-3xl font-display font-semibold text-left text-[#e6e8f0] hover:text-[#06b6d4] transition"
+                  type="button"
+                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: prefersReduced ? 0.01 : 0.4,
+                    delay: prefersReduced ? 0 : idx * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onClick={() => handleNavClick(item.id)}
+                  className="py-4 flex items-baseline justify-between text-left cursor-pointer"
                 >
-                  <span>{item.label}</span>
-                  <ArrowUpRight size={24} className="text-[#7c3aed]" />
+                  <span className="font-serif text-4xl text-ink">{item.label}</span>
+                  <span className="font-mono text-[12px] text-ink-muted">{item.num}</span>
                 </motion.button>
               ))}
+            </nav>
 
-              <div className="pt-8 border-t border-white/10 flex gap-6">
+            <div className="pt-8 space-y-4">
+              <a
+                href={`mailto:${personalData.email}`}
+                className="block font-serif text-2xl text-ink editorial-link w-fit"
+              >
+                {personalData.email}
+              </a>
+              <div className="flex items-center gap-6 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-muted">
                 <a
                   href={personalData.socials.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-[#8b92a8] hover:text-white transition"
+                  className="editorial-link hover:text-ink py-2"
                 >
-                  <FaGithub size={20} />
-                  <span>GitHub</span>
+                  GitHub ↗
                 </a>
                 <a
                   href={personalData.socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-[#8b92a8] hover:text-white transition"
+                  className="editorial-link hover:text-ink py-2"
                 >
-                  <FaLinkedin size={20} />
-                  <span>LinkedIn</span>
+                  LinkedIn ↗
                 </a>
               </div>
             </div>

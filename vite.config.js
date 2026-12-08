@@ -1,29 +1,25 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('three') || id.includes('@react-three')) {
-              return 'three-vendor';
-            }
+          if (id.includes("node_modules")) {
             if (
-              id.includes('gsap') ||
-              id.includes('lenis') ||
-              id.includes('framer-motion')
+              id.includes("framer-motion") ||
+              id.includes("gsap") ||
+              id.includes("lenis")
             ) {
-              return 'motion-vendor';
+              return "motion-vendor";
             }
-            return 'vendor';
+            return "vendor";
           }
         },
       },
     },
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 800,
   },
 });

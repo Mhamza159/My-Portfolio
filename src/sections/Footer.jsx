@@ -1,65 +1,66 @@
-import { ArrowUp, Mail } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalData } from "../data/personal";
 import { smoothScrollTo } from "../hooks/useLenis";
+import { LocalTime } from "../components/LocalTime";
 
 export const Footer = () => {
-  const scrollToTop = () => {
-    smoothScrollTo(0);
-  };
-
   return (
-    <footer className="relative py-12 px-6 border-t border-white/5 bg-[#05060f] z-10">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-[#8b92a8]">
-        {/* Brand & Copyright */}
-        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
-          <span className="font-display font-bold text-white tracking-tight">
-            {personalData.name}
-          </span>
-          <span className="hidden sm:inline text-[#525870]">•</span>
-          <span>© {personalData.copyrightYear} All rights reserved.</span>
-          <span className="hidden sm:inline text-[#525870]">•</span>
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#06b6d4]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#06b6d4] animate-pulse" />
-            <span>MERN Stack Architecture</span>
-          </span>
+    <footer className="border-t border-line pt-12 overflow-hidden theme-surface">
+      <div className="editorial-container">
+        {/* Bottom metadata bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4 pb-8 border-b border-line font-mono text-[12px] text-ink-muted">
+          <p>
+            © {personalData.copyrightYear} {personalData.name} — Built with React &amp; care
+          </p>
+
+          <div className="flex items-center md:justify-center gap-4">
+            <a
+              href={personalData.socials.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-link hover:text-ink"
+            >
+              GitHub
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={personalData.socials.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-link hover:text-ink"
+            >
+              LinkedIn
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={`mailto:${personalData.email}`}
+              className="editorial-link hover:text-ink"
+            >
+              Email
+            </a>
+          </div>
+
+          <div className="flex items-center md:justify-end gap-4">
+            <span>
+              {personalData.location} — <LocalTime />
+            </span>
+            <button
+              type="button"
+              onClick={() => smoothScrollTo(0)}
+              className="editorial-link text-ink hover:text-accent cursor-pointer min-h-[32px]"
+            >
+              Back to top ↑
+            </button>
+          </div>
         </div>
 
-        {/* Social Icons & Back to top */}
-        <div className="flex items-center gap-4">
-          <a
-            href={personalData.socials.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
+        {/* Full-width serif display wordmark, subtly cropped at bottom edge */}
+        <div className="pt-8 -mb-4 sm:-mb-7 select-none overflow-hidden" aria-hidden="true">
+          <p
+            className="font-serif font-normal text-ink tracking-[-0.03em] whitespace-nowrap text-center leading-[0.82]"
+            style={{ fontSize: "clamp(3.25rem, 15.2vw, 12.25rem)" }}
           >
-            <FaGithub size={17} />
-          </a>
-          <a
-            href={personalData.socials.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
-          >
-            <FaLinkedin size={17} />
-          </a>
-          <a
-            href={`mailto:${personalData.email}`}
-            aria-label="Email"
-            className="p-2 rounded-full text-[#8b92a8] hover:text-white hover:bg-white/5 transition"
-          >
-            <Mail size={17} />
-          </a>
-
-          <button
-            onClick={scrollToTop}
-            className="ml-2 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-white hover:border-[#7c3aed] transition"
-          >
-            <span>Top</span>
-            <ArrowUp size={14} />
-          </button>
+            {personalData.name}
+          </p>
         </div>
       </div>
     </footer>

@@ -1,59 +1,110 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { personalData } from "../data/personal";
 
-export const Preloader = ({ onComplete }) => {
+const SESSION_KEY = "hh-preloader-seen";
+
+export const Preloader = () => {
+  const prefersReduced = useReducedMotion();
+  const [shouldShow, setShouldShow] = useState(() => {
+    try {
+      return sessionStorage.getItem(SESSION_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
   const [count, setCount] = useState(0);
-  const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCount((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setTimeout(() => {
-            setIsDone(true);
-            if (onComplete) onComplete();
-          }, 400);
-          return 100;
-        }
-        // Increment smoothly
-        const step = Math.floor(Math.random() * 8) + 3;
-        return Math.min(100, prev + step);
-      });
-    }, 45);
+    if (!shouldShow) return;
 
-    return () => clearInterval(timer);
-  }, [onComplete]);
+    if (prefersReduced) {
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+      setShouldShow(false);
+      return;
+    }
+
+    const start = performance.now();
+    const totalDuration = 1150;
+    let frameId = null;
+
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / totalDuration);
+      setCount(Math.round(progress * 100));
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        setTimeout(() => {
+          try {
+            sessionStorage.setItem(SESSION_KEY, "1");
+          } catch {
+            // Ignore storage errors
+          }
+          setShouldShow(false);
+        }, 250);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
+  }, [shouldShow, prefersReduced]);
+
+  const letters = personalData.name.split("");
 
   return (
     <AnimatePresence>
-      {!isDone && (
+      {shouldShow && (
         <motion.div
-          key="preloader"
+          key="editorial-preloader"
           initial={{ y: 0 }}
-          exit={{ y: "-100%", transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#05060f] text-[#e6e8f0]"
+          exit={{
+            y: "-100%",
+            transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] },
+          }}
+          aria-hidden="true"
+          className="fixed inset-0 z-50 bg-paper text-ink flex flex-col justify-between px-6 sm:px-10 py-8"
         >
-          {/* Ambient center glow */}
-          <div className="absolute w-96 h-96 rounded-full bg-[#7c3aed]/15 blur-[120px] pointer-events-none" />
+          <div />
 
-          <div className="relative z-10 flex flex-col items-center">
-            {/* Monogram */}
-            <span className="font-display font-bold text-2xl tracking-tight text-[#06b6d4] mb-4">
-              &lt;HH /&gt;
-            </span>
+          {/* Center name with staggered letter reveal */}
+          <div className="flex justify-center">
+            <p className="font-serif text-4xl sm:text-6xl tracking-[-0.02em] text-ink overflow-hidden">
+              {letters.map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  initial={{ y: "100%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.03,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block"
+                >
+                  {char === " " ? "\u00A0" : char}
+                </motion.span>
+              ))}
+            </p>
+          </div>
 
-            {/* Counter */}
-            <div className="overflow-hidden h-20 flex items-center">
-              <span className="font-display text-6xl md:text-8xl font-bold tracking-tighter text-gradient">
-                {count}%
+          {/* Bottom meta + 1px ink rule */}
+          <div>
+            <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-3">
+              <span>{String(count).padStart(3, "0")}</span>
+              <span>
+                {personalData.location} — Portfolio {personalData.copyrightYear}
               </span>
             </div>
-
-            {/* Subtle progress bar */}
-            <div className="w-48 h-[2px] bg-white/10 rounded-full mt-6 overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-[#7c3aed] to-[#06b6d4]"
+            <div className="w-full h-px bg-line overflow-hidden">
+              <div
+                className="h-full bg-ink transition-[width] duration-75 ease-linear"
                 style={{ width: `${count}%` }}
               />
             </div>

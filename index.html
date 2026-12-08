@@ -1,36 +1,50 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    
+
     <!-- Primary SEO -->
-    <title>Hamza Hakim — Software Engineer & Frontend Developer</title>
-    <meta name="title" content="Hamza Hakim — Software Engineer & Frontend Developer" />
+    <title>Hamza Hakim — Full Stack MERN Developer &amp; Software Engineer</title>
+    <meta name="title" content="Hamza Hakim — Full Stack MERN Developer & Software Engineer" />
     <meta
       name="description"
-      content="Portfolio of Hamza Hakim — Software Engineer specializing in high-performance frontend architecture, interactive 3D, and scalable web applications."
+      content="Portfolio of Hamza Hakim — Full Stack MERN Developer and Software Engineer crafting scalable web applications, thoughtful interfaces, and reliable backend systems."
     />
-    <meta name="theme-color" content="#05060f" />
+    <meta name="theme-color" content="#f3f0e8" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Hamza Hakim — Software Engineer & Frontend Developer" />
+    <meta property="og:title" content="Hamza Hakim — Full Stack MERN Developer & Software Engineer" />
     <meta
       property="og:description"
-      content="Explore selected projects, technical stack, experience, and creative frontend engineering."
+      content="Selected engineering work, technical stack, experience, and case studies by Hamza Hakim."
     />
 
-    <!-- Google Fonts -->
+    <!-- Prevent theme FOUC -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = saved === "ink" || saved === "paper" ? saved : (prefersDark ? "ink" : "paper");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "paper");
+        }
+      })();
+    </script>
+
+    <!-- Google Fonts: Instrument Serif, IBM Plex Sans, IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#05060f] text-[#e6e8f0] selection:bg-[#7c3aed]/30 selection:text-[#06b6d4] overflow-x-hidden antialiased">
+  <body class="overflow-x-clip antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,132 +1,173 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Download, Eye, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { personalData } from "../data/personal";
-import { SceneContainer } from "../three/SceneContainer";
-import { MagneticButton } from "../components/MagneticButton";
+import { heroMarqueeStack } from "../data/skills";
 import { smoothScrollTo } from "../hooks/useLenis";
+import { LocalTime } from "../components/LocalTime";
+import { Button } from "../components/Button";
+import { Marquee } from "../components/Marquee";
 
 export const Hero = () => {
   const [roleIndex, setRoleIndex] = useState(0);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const id = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % personalData.taglines.length);
     }, 2800);
-    return () => clearInterval(interval);
+    return () => clearInterval(id);
   }, []);
-
-  const scrollTo = (id) => {
-    smoothScrollTo(id);
-  };
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center items-center px-6 pt-28 pb-16 overflow-hidden"
+      aria-labelledby="hero-heading"
+      className="pt-28 md:pt-36 pb-10 border-b border-line theme-surface"
     >
-      {/* Interactive 3D Centerpiece in Background */}
-      <SceneContainer />
-
-      {/* Hero Content Container */}
-      <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
-        {/* Subtle pill tag */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
-        >
-          <span className="w-2 h-2 rounded-full bg-[#06b6d4] animate-pulse" />
-          <span className="text-xs uppercase tracking-wider text-[#8b92a8] font-medium flex items-center gap-1.5">
-            <Sparkles size={13} className="text-[#06b6d4]" />
-            <span>Open for Full-Time & Freelance Projects</span>
-          </span>
-        </motion.div>
-
-        {/* Name with fluid clamp typography */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white mb-3"
-          style={{ fontSize: "clamp(2.75rem, 8vw, 5.5rem)" }}
-        >
-          {personalData.name}
-        </motion.h1>
-
-        {/* Animated Dynamic Role */}
-        <div className="h-12 flex items-center justify-center mb-6 overflow-hidden">
-          <motion.div
-            key={roleIndex}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-gradient-violet"
-          >
-            {personalData.taglines[roleIndex]}
-          </motion.div>
+      <div className="editorial-container">
+        {/* Top meta bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-10 md:mb-14">
+          <p>
+            {personalData.roleLabel} · Based in {personalData.country} ·{" "}
+            <LocalTime className="text-ink" />
+          </p>
         </div>
 
-        {/* Verbatim Bio */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="max-w-2xl text-base sm:text-lg text-[#8b92a8] leading-relaxed mb-10"
+        {/* Display Name */}
+        <h1
+          id="hero-heading"
+          className="font-serif font-normal text-ink tracking-[-0.02em] mb-10 md:mb-14"
+          style={{
+            fontSize: "clamp(3.5rem, 10vw, 8.5rem)",
+            lineHeight: 0.95,
+          }}
         >
-          {personalData.bio}
-        </motion.p>
+          <span className="block">{personalData.firstName}</span>
+          <span className="block">
+            {personalData.lastName}
+            <span className="text-accent">*</span>
+          </span>
+        </h1>
 
-        {/* CTA Buttons with Magnetic Hover */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="flex flex-wrap items-center justify-center gap-4"
-        >
-          <MagneticButton>
-            <button
-              onClick={() => scrollTo("projects")}
-              className="flex items-center gap-2 px-8 py-3.5 rounded-full font-medium text-white bg-gradient-to-r from-[#7c3aed] to-[#06b6d4] hover:opacity-90 transition shadow-[0_0_30px_rgba(124,58,237,0.4)]"
-            >
-              <Eye size={18} />
-              <span>View Projects</span>
-            </button>
-          </MagneticButton>
+        {/* 12-column editorial split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-14 md:pb-16">
+          {/* Left: Intro + Rotating role + CTAs */}
+          <div className="lg:col-span-7">
+            <p className="font-sans text-[18px] sm:text-[20px] leading-[1.6] text-ink-soft max-w-[52ch] mb-5">
+              {personalData.heroIntro}
+            </p>
 
-          <MagneticButton>
-            <a
-              href={personalData.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-8 py-3.5 rounded-full font-medium text-white bg-white/5 border border-white/10 hover:bg-white/10 hover:border-[#7c3aed]/40 transition backdrop-blur-md"
-            >
-              <Download size={18} />
-              <span>Download CV</span>
-            </a>
-          </MagneticButton>
-        </motion.div>
+            {/* Rotating role line */}
+            <div className="font-sans text-base sm:text-lg text-ink-muted mb-8 flex flex-wrap items-baseline gap-x-2">
+              <span>Currently working as a</span>
+              <span className="relative inline-flex h-[1.5em] overflow-hidden align-bottom">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={personalData.taglines[roleIndex]}
+                    initial={prefersReduced ? false : { y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={prefersReduced ? undefined : { y: -20, opacity: 0 }}
+                    transition={{ duration: prefersReduced ? 0.01 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-block font-serif italic text-[1.35em] leading-[1.15] text-accent whitespace-nowrap"
+                  >
+                    {personalData.taglines[roleIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </div>
+
+            {/* CTAs */}
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                variant="primary"
+                arrow="right"
+                onClick={() => smoothScrollTo("projects")}
+              >
+                View work
+              </Button>
+              <Button
+                as="a"
+                href={personalData.resumeUrl}
+                download={personalData.resumeFilename}
+                variant="secondary"
+                arrow="down"
+              >
+                Download CV
+              </Button>
+            </div>
+          </div>
+
+          {/* Right: Bordered availability status card */}
+          <aside className="lg:col-span-4 lg:col-start-9 bg-paper-raised border border-line rounded-[4px] p-5 theme-surface">
+            <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-line">
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-ok shrink-0"
+              />
+              <p className="font-sans text-sm font-medium text-ink">
+                {personalData.availability.status}
+              </p>
+            </div>
+            <dl className="space-y-2 font-mono text-[12px] text-ink-muted">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt>Response time</dt>
+                <dd className="text-ink-soft text-right">
+                  {personalData.availability.responseTime}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt>Stack</dt>
+                <dd className="text-ink-soft text-right">
+                  {personalData.availability.stack}
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        {/* Thin rule + Scroll indicator */}
+        <div className="pt-5 border-t border-line flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => smoothScrollTo("about")}
+            className="inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted hover:text-ink cursor-pointer min-h-[44px]"
+          >
+            <span className="relative w-px h-6 bg-line overflow-hidden">
+              {!prefersReduced && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ y: ["-100%", "100%"] }}
+                  transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+                  className="absolute inset-x-0 top-0 h-1/2 bg-ink"
+                />
+              )}
+            </span>
+            <span>Scroll</span>
+          </button>
+
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+            Selected Works ↓
+          </span>
+        </div>
       </div>
 
-      {/* Scroll Down Indicator */}
-      <motion.button
-        onClick={() => scrollTo("about")}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#8b92a8] hover:text-white transition z-10"
-        aria-label="Scroll to about section"
-      >
-        <span className="text-xs uppercase tracking-widest font-mono">Explore</span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-        >
-          <ArrowDown size={16} />
-        </motion.div>
-      </motion.button>
+      {/* Subtle bottom tech-stack marquee strip */}
+      <div className="mt-6 border-t border-line pt-4">
+        <Marquee
+          items={heroMarqueeStack}
+          renderItem={(tech, key) => (
+            <span
+              key={key}
+              className="inline-flex items-center font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
+            >
+              <span className="px-4">{tech}</span>
+              <span aria-hidden="true" className="text-line-strong">
+                ✳
+              </span>
+            </span>
+          )}
+        />
+      </div>
     </section>
   );
 };
